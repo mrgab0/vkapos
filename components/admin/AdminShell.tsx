@@ -6,14 +6,35 @@ import { usePathname } from "next/navigation";
 import {
   LogOut,
   ExternalLink,
-  ChevronLeft,
-  ChevronRight,
   Menu,
   X,
-  Layers,
-  Pin,
-  Sparkles,
+  Home,
+  Users,
+  DollarSign,
+  ShoppingBag,
+  Package,
+  PieChart,
   Truck,
+  Clock,
+  Briefcase,
+  Settings,
+  RefreshCw,
+  Maximize2,
+  Minimize2,
+  Wifi,
+  LayoutGrid,
+  CreditCard,
+  Building2,
+  FileText,
+  Sparkles,
+  Image as ImageIcon,
+  Tag,
+  Mail,
+  Palette,
+  QrCode,
+  Search,
+  Bot,
+  Trash2,
 } from "lucide-react";
 import { ThemeToggle } from "@/components/shop/ThemeToggle";
 import { AdminSalesNotificationListener } from "@/components/admin/AdminSalesNotificationListener";
@@ -23,422 +44,223 @@ interface AdminShellProps {
   logoutAction: () => Promise<void>;
 }
 
-export const ADMIN_NAV_ITEMS = [
-  {
-    href: "/admin/pos",
-    label: "Punto de Venta (POS)",
-    icon: "⚡",
-  },
-  {
-    href: "/admin/compras",
-    label: "Compras & Stock",
-    icon: "📥",
-  },
-  {
-    href: "/admin/proveedores",
-    label: "Proveedores",
-    icon: "🏢",
-  },
-  {
-    href: "/admin/cuentas-por-pagar",
-    label: "Cuentas por Pagar",
-    icon: "💳",
-  },
-  {
-    href: "/admin/cuentas-por-cobrar",
-    label: "Cuentas por Cobrar (Fiado)",
-    icon: "👥",
-  },
-  {
-    href: "/admin/conductores",
-    label: "Flota & Envíos",
-    icon: "🛵",
-  },
-  {
-    href: "/admin/asistencia",
-    label: "Asistencia & PIN",
-    icon: "⏱️",
-  },
-  {
-    href: "/admin/nomina",
-    label: "Nómina & Sueldos",
-    icon: "💼",
-  },
-  {
-    href: "/admin/ordenes",
-    label: "Órdenes & Despacho",
-    icon: "🛍️",
-  },
-  {
-    href: "/admin/productos",
-    label: "Productos",
-    icon: "📦",
-  },
-  {
-    href: "/admin/sliders",
-    label: "Banners",
-    icon: "🖼️",
-  },
-  {
-    href: "/admin/estadisticas",
-    label: "Estadísticas",
-    icon: "📊",
-  },
-  {
-    href: "/admin/adicionales",
-    label: "Adicionales",
-    icon: "✨",
-  },
-  {
-    href: "/admin/papelera",
-    label: "Papelera",
-    icon: "🗑️",
-  },
-  {
-    href: "/admin/entregas",
-    label: "Entregas",
-    icon: "🚚",
-  },
-  {
-    href: "/admin/doordash",
-    label: "DoorDash Drive",
-    icon: "🚗",
-  },
-  {
-    href: "/admin/cupones",
-    label: "Cupones",
-    icon: "🎟️",
-  },
-  {
-    href: "/admin/correos",
-    label: "Correos & Webmail",
-    icon: "✉️",
-  },
-  {
-    href: "/admin/tema",
-    label: "Editor de Tema",
-    icon: "🎨",
-  },
-  {
-    href: "/admin/qr",
-    label: "Códigos QR",
-    icon: "📱",
-  },
-  {
-    href: "/admin/pagos",
-    label: "Cuentas",
-    icon: "💳",
-  },
-  {
-    href: "/admin/seo",
-    label: "SEO",
-    icon: "🔍",
-  },
-  {
-    href: "/admin/blog",
-    label: "Blogger",
-    icon: "✍️",
-  },
-  {
-    href: "/admin/configuracion?tab=chatbot",
-    label: "Chatbot IA",
-    icon: "🤖",
-  },
-  {
-    href: "/admin/configuracion",
-    label: "Configuración",
-    icon: "⚙️",
-  },
+const CORE_POS_NAV = [
+  { href: "/admin/pos", label: "POS", icon: Home },
+  { href: "/admin/cuentas-por-cobrar", label: "Clientes", icon: Users },
+  { href: "/admin/compras", label: "Stock", icon: DollarSign },
+  { href: "/admin/ordenes", label: "Órdenes", icon: ShoppingBag },
+  { href: "/admin/productos", label: "Productos", icon: Package },
+  { href: "/admin/estadisticas", label: "Reportes", icon: PieChart },
+  { href: "/admin/conductores", label: "Flota", icon: Truck },
+  { href: "/admin/asistencia", label: "Reloj", icon: Clock },
+  { href: "/admin/nomina", label: "Nómina", icon: Briefcase },
+  { href: "/admin/configuracion", label: "Ajustes", icon: Settings },
+];
+
+const EXTRA_MODULES = [
+  { href: "/admin/proveedores", label: "Proveedores", icon: Building2 },
+  { href: "/admin/cuentas-por-pagar", label: "Cuentas por Pagar", icon: CreditCard },
+  { href: "/admin/pagos", label: "Cuentas Bancarias", icon: FileText },
+  { href: "/admin/entregas", label: "Entregas", icon: Truck },
+  { href: "/admin/doordash", label: "DoorDash Drive", icon: Truck },
+  { href: "/admin/adicionales", label: "Adicionales", icon: Sparkles },
+  { href: "/admin/sliders", label: "Banners", icon: ImageIcon },
+  { href: "/admin/cupones", label: "Cupones", icon: Tag },
+  { href: "/admin/correos", label: "Correos & Webmail", icon: Mail },
+  { href: "/admin/tema", label: "Editor de Tema", icon: Palette },
+  { href: "/admin/qr", label: "Códigos QR", icon: QrCode },
+  { href: "/admin/seo", label: "SEO", icon: Search },
+  { href: "/admin/blog", label: "Blogger", icon: FileText },
+  { href: "/admin/configuracion?tab=chatbot", label: "Chatbot IA", icon: Bot },
+  { href: "/admin/papelera", label: "Papelera", icon: Trash2 },
 ];
 
 export function AdminShell({ children, logoutAction }: AdminShellProps) {
   const pathname = usePathname();
-
-  // Estados limpios en memoria (sin abusar de localStorage)
-  const [isCollapsed, setIsCollapsed] = useState(false);
-  const [isOverlayMode, setIsOverlayMode] = useState(false); // Modo Solapado / Flotante
-  const [isOverlayOpen, setIsOverlayOpen] = useState(false); // Visibilidad en modo solapado
   const [isMobileOpen, setIsMobileOpen] = useState(false);
+  const [isModulesOpen, setIsModulesOpen] = useState(false);
+  const [isFullscreen, setIsFullscreen] = useState(false);
 
-  // Encontrar el item activo
-  const activeItem = ADMIN_NAV_ITEMS.find((item) => pathname?.startsWith(item.href)) || {
-    href: "/admin",
-    label: "Panel Principal",
-    icon: "🌸",
+  const toggleFullscreen = () => {
+    if (!document.fullscreenElement) {
+      document.documentElement.requestFullscreen().catch(() => {});
+      setIsFullscreen(true);
+    } else {
+      document.exitFullscreen().catch(() => {});
+      setIsFullscreen(false);
+    }
   };
 
   return (
-    <div className="min-h-screen bg-[#F9FAFB] dark:bg-[#0B0C10] flex text-gray-900 dark:text-gray-100 antialiased">
-      {/* ========================================================================= */}
-      {/* 1. BACKDROP PARA MÓVIL Y MODO SOLAPADO */}
-      {/* ========================================================================= */}
-      {(isMobileOpen || (isOverlayMode && isOverlayOpen)) && (
-        <div
-          onClick={() => {
-            setIsMobileOpen(false);
-            setIsOverlayOpen(false);
-          }}
-          className="fixed inset-0 bg-black/40 dark:bg-black/60 backdrop-blur-sm z-40 transition-opacity animate-in fade-in duration-200"
-          aria-hidden="true"
-        />
-      )}
+    <div className="min-h-screen bg-[#F1F5F9] dark:bg-[#090D16] text-slate-900 dark:text-white flex flex-col transition-colors duration-200">
+      <AdminSalesNotificationListener />
 
-      {/* ========================================================================= */}
-      {/* 2. PANEL LATERAL ESTILO VERCEL (SIDEBAR) */}
-      {/* ========================================================================= */}
-      <aside
-        className={`fixed top-0 bottom-0 left-0 z-50 flex flex-col bg-white dark:bg-[#111217] border-r border-gray-200/80 dark:border-gray-800/80 transition-all duration-300 ease-in-out shadow-sm ${
-          // Posicionamiento Móvil
-          isMobileOpen ? "translate-x-0 w-72" : "-translate-x-full lg:translate-x-0"
-        } ${
-          // Comportamiento Desktop según Modo Solapado o Fijado
-          isOverlayMode
-            ? isOverlayOpen
-              ? "lg:translate-x-0 lg:w-72 lg:shadow-2xl"
-              : "lg:-translate-x-full lg:w-72"
-            : isCollapsed
-            ? "lg:w-20"
-            : "lg:w-64"
-        }`}
-      >
-        {/* Cabecera del Sidebar con Logo e Identidad */}
-        <div className="h-16 px-4 flex items-center justify-between border-b border-gray-100 dark:border-gray-800/80 flex-shrink-0">
-          <Link
-            href="/admin"
-            className="flex items-center gap-3 overflow-hidden group select-none"
-            onClick={() => {
-              setIsMobileOpen(false);
-              if (isOverlayMode) setIsOverlayOpen(false);
-            }}
+      {/* Top POS Header Bar */}
+      <header className="h-14 bg-white dark:bg-[#0F172A] border-b border-slate-200 dark:border-slate-800 px-4 flex items-center justify-between sticky top-0 z-40">
+        <div className="flex items-center gap-3">
+          <button
+            onClick={() => setIsMobileOpen(!isMobileOpen)}
+            className="lg:hidden p-2 rounded-lg text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800"
+            aria-label="Abrir menú"
           >
-            <div className="w-10 h-10 rounded-full border-2 border-[#92C21E]/50 overflow-hidden bg-white flex items-center justify-center flex-shrink-0 shadow-sm group-hover:scale-105 transition-transform p-0.5">
-              <img
-                src="/logo.png"
-                alt="VKA POS Logo"
-                className="w-full h-full object-contain rounded-full"
-              />
+            {isMobileOpen ? <X size={20} /> : <Menu size={20} />}
+          </button>
+
+          <Link href="/admin/pos" className="flex items-center gap-2.5 select-none">
+            <div className="w-8 h-8 rounded-lg bg-emerald-600 flex items-center justify-center text-white font-black text-sm shadow-sm">
+              V
             </div>
-
-            {(!isCollapsed || isOverlayMode || isMobileOpen) && (
-              <div className="truncate">
-                <span className="font-serif font-black text-sm text-gray-900 dark:text-white block leading-tight truncate group-hover:text-[#E6007F] transition-colors">
-                  VKA POS
-                </span>
-                <span className="text-[10px] font-bold text-[#92C21E] uppercase tracking-widest block truncate">
-                  POS & Facturación
-                </span>
-              </div>
-            )}
+            <span className="font-bold text-lg tracking-tight text-slate-900 dark:text-white">
+              VKA POS
+            </span>
           </Link>
+        </div>
 
-          {/* Botón para cerrar en móvil o colapsar en desktop */}
-          <div className="flex items-center gap-1">
-            {/* Cerrar en móvil */}
+        {/* Right Utility Controls (Bagisto POS style) */}
+        <div className="flex items-center gap-2">
+          <button
+            onClick={() => window.location.reload()}
+            className="p-2 rounded-lg border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800/80 text-slate-700 dark:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-700 transition-colors"
+            title="Sincronizar / Recargar"
+          >
+            <RefreshCw size={16} />
+          </button>
+
+          <button
+            onClick={toggleFullscreen}
+            className="hidden sm:flex p-2 rounded-lg border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800/80 text-slate-700 dark:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-700 transition-colors"
+            title="Pantalla Completa (F11)"
+          >
+            {isFullscreen ? <Minimize2 size={16} /> : <Maximize2 size={16} />}
+          </button>
+
+          <div className="rounded-lg border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800/80">
+            <ThemeToggle />
+          </div>
+
+          <div
+            className="hidden sm:flex p-2 rounded-lg border border-emerald-200 dark:border-emerald-800/60 bg-emerald-50 dark:bg-emerald-950/40 text-emerald-600 dark:text-emerald-400"
+            title="Conectado en línea"
+          >
+            <Wifi size={16} />
+          </div>
+
+          {/* Drawer button for secondary backoffice modules */}
+          <div className="relative">
             <button
-              onClick={() => setIsMobileOpen(false)}
-              className="lg:hidden p-1.5 rounded-lg text-gray-400 hover:text-gray-600 dark:hover:text-gray-200 hover:bg-gray-100 dark:hover:bg-gray-800 transition-colors"
-              title="Cerrar panel"
+              onClick={() => setIsModulesOpen(!isModulesOpen)}
+              className="flex items-center gap-1.5 px-3 py-1.5 rounded-lg border border-slate-300 dark:border-slate-600 bg-white dark:bg-slate-800 text-slate-800 dark:text-white text-xs font-semibold hover:bg-slate-50 dark:hover:bg-slate-700 transition-colors"
             >
-              <X size={18} />
+              <LayoutGrid size={15} />
+              <span className="hidden md:inline">Módulos</span>
             </button>
 
-            {/* Colapsar en modo fijado (Desktop) */}
-            {!isOverlayMode && (
-              <button
-                onClick={() => setIsCollapsed(!isCollapsed)}
-                className="hidden lg:flex p-1.5 rounded-lg text-gray-400 hover:text-gray-700 dark:hover:text-gray-200 hover:bg-gray-100 dark:hover:bg-gray-800/80 transition-colors"
-                title={isCollapsed ? "Expandir panel lateral" : "Colapsar panel lateral"}
-              >
-                {isCollapsed ? <ChevronRight size={16} /> : <ChevronLeft size={16} />}
-              </button>
-            )}
-
-            {/* Cerrar overlay en modo solapado (Desktop) */}
-            {isOverlayMode && (
-              <button
-                onClick={() => setIsOverlayOpen(false)}
-                className="hidden lg:flex p-1.5 rounded-lg text-gray-400 hover:text-gray-700 dark:hover:text-gray-200 hover:bg-gray-100 dark:hover:bg-gray-800/80 transition-colors"
-                title="Cerrar panel solapado"
-              >
-                <X size={16} />
-              </button>
+            {isModulesOpen && (
+              <>
+                <div
+                  className="fixed inset-0 z-40"
+                  onClick={() => setIsModulesOpen(false)}
+                />
+                <div className="absolute right-0 mt-2 w-64 bg-white dark:bg-[#0F172A] border border-slate-200 dark:border-slate-700 rounded-xl shadow-2xl p-2 z-50 grid grid-cols-1 gap-0.5 max-h-[75vh] overflow-y-auto">
+                  <div className="px-3 py-1.5 text-[10px] font-bold uppercase tracking-wider text-slate-400 dark:text-slate-400">
+                    Backoffice & Tienda
+                  </div>
+                  {EXTRA_MODULES.map((item) => {
+                    const Icon = item.icon;
+                    const active = pathname === item.href;
+                    return (
+                      <Link
+                        key={item.href}
+                        href={item.href}
+                        onClick={() => setIsModulesOpen(false)}
+                        className={`flex items-center gap-2.5 px-3 py-2 rounded-lg text-xs font-medium transition-colors ${
+                          active
+                            ? "bg-emerald-600 text-white"
+                            : "text-slate-700 dark:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-800"
+                        }`}
+                      >
+                        <Icon size={15} />
+                        <span>{item.label}</span>
+                      </Link>
+                    );
+                  })}
+                  <div className="border-t border-slate-200 dark:border-slate-800 my-1" />
+                  <Link
+                    href="/"
+                    target="_blank"
+                    onClick={() => setIsModulesOpen(false)}
+                    className="flex items-center gap-2.5 px-3 py-2 rounded-lg text-xs font-semibold text-emerald-600 dark:text-emerald-400 hover:bg-emerald-50 dark:hover:bg-emerald-950/40"
+                  >
+                    <ExternalLink size={15} />
+                    <span>Ver Tienda Online</span>
+                  </Link>
+                </div>
+              </>
             )}
           </div>
         </div>
+      </header>
 
-        {/* Lista de Navegación Vertical Vercel */}
-        <div className="flex-1 overflow-y-auto px-3 py-4 space-y-1 scrollbar-thin scrollbar-thumb-gray-200 dark:scrollbar-thumb-gray-800">
-          {ADMIN_NAV_ITEMS.map((item) => {
-            const isActive = pathname?.startsWith(item.href);
-            return (
-              <Link
-                key={item.href}
-                href={item.href}
-                onClick={() => {
-                  setIsMobileOpen(false);
-                  if (isOverlayMode) setIsOverlayOpen(false);
-                }}
-                title={item.label}
-                className={`flex items-center gap-3 px-3 py-2.5 rounded-xl text-xs font-semibold transition-all relative group select-none ${
-                  isActive
-                    ? "bg-pink-50/80 dark:bg-pink-950/40 text-[#B0004A] dark:text-pink-300 font-bold shadow-sm"
-                    : "text-gray-600 dark:text-gray-400 hover:text-gray-900 dark:hover:text-gray-200 hover:bg-gray-100/70 dark:hover:bg-gray-800/40"
-                } ${isCollapsed && !isOverlayMode ? "justify-center" : ""}`}
-              >
-                {/* Indicador activo lateral Vercel */}
-                {isActive && (
-                  <span className="absolute left-0 top-2 bottom-2 w-1 bg-[#B0004A] rounded-r-full" />
-                )}
-
-                <span className="text-base flex-shrink-0 group-hover:scale-110 transition-transform">
-                  {item.icon}
-                </span>
-
-                {(!isCollapsed || isOverlayMode || isMobileOpen) && (
-                  <span className="truncate flex-1">{item.label}</span>
-                )}
-              </Link>
-            );
-          })}
-        </div>
-
-        {/* Pie del Sidebar: Selector de Modo, Tema y Salir */}
-        <div className="p-3 border-t border-gray-100 dark:border-gray-800/80 bg-gray-50/50 dark:bg-[#0E0F14]/60 flex flex-col gap-2 flex-shrink-0">
-          {/* Botón Ver Tienda */}
-          <Link
-            href="/"
-            target="_blank"
-            className={`flex items-center gap-2.5 px-3 py-2 rounded-xl text-xs font-bold text-[#B0004A] dark:text-pink-300 bg-pink-100/60 dark:bg-pink-950/60 hover:bg-pink-200/80 dark:hover:bg-pink-900/60 transition-colors border border-pink-200/80 dark:border-pink-900/50 ${
-              isCollapsed && !isOverlayMode ? "justify-center" : ""
-            }`}
-            title="Abrir tienda en nueva pestaña"
-          >
-            <span className="text-sm">👁️</span>
-            {(!isCollapsed || isOverlayMode || isMobileOpen) && (
-              <>
-                <span className="truncate flex-1">Ver Tienda</span>
-                <ExternalLink size={12} className="opacity-70" />
-              </>
-            )}
-          </Link>
-
-
-          {/* Fila Inferior: Tema y Logout */}
+      <div className="flex flex-1 min-h-0">
+        {/* Mobile Backdrop */}
+        {isMobileOpen && (
           <div
-            className={`flex items-center gap-2 ${
-              isCollapsed && !isOverlayMode ? "flex-col" : "justify-between"
-            }`}
-          >
-            <div className="flex items-center">
-              <ThemeToggle />
-            </div>
+            className="fixed inset-0 bg-black/50 z-40 lg:hidden"
+            onClick={() => setIsMobileOpen(false)}
+          />
+        )}
 
-            <form action={logoutAction} className={isCollapsed && !isOverlayMode ? "w-full" : ""}>
+        {/* Slim POS Icon Rail (Bagisto POS style) */}
+        <aside
+          className={`fixed lg:static inset-y-0 left-0 top-14 z-50 w-20 bg-white dark:bg-[#0F172A] border-r border-slate-200 dark:border-slate-800 flex flex-col justify-between py-3 px-2 transition-transform duration-200 ${
+            isMobileOpen ? "translate-x-0" : "-translate-x-full lg:translate-x-0"
+          }`}
+        >
+          <nav className="flex flex-col gap-1.5 overflow-y-auto no-scrollbar">
+            {CORE_POS_NAV.map((item) => {
+              const Icon = item.icon;
+              const isActive =
+                pathname === item.href ||
+                (item.href !== "/admin/pos" && pathname?.startsWith(item.href));
+
+              return (
+                <Link
+                  key={item.href}
+                  href={item.href}
+                  onClick={() => setIsMobileOpen(false)}
+                  className={`flex flex-col items-center justify-center py-2.5 px-1 rounded-xl transition-all text-center gap-1 ${
+                    isActive
+                      ? "border-2 border-slate-900 dark:border-white bg-slate-100/80 dark:bg-slate-800/70 text-slate-900 dark:text-white font-bold shadow-sm"
+                      : "border-2 border-transparent text-slate-500 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white hover:bg-slate-100/60 dark:hover:bg-slate-800/40"
+                  }`}
+                >
+                  <Icon size={20} strokeWidth={isActive ? 2.2 : 1.8} />
+                  <span className="text-[10px] leading-tight truncate w-full">
+                    {item.label}
+                  </span>
+                </Link>
+              );
+            })}
+          </nav>
+
+          {/* Bottom Logout */}
+          <div className="pt-2 border-t border-slate-200 dark:border-slate-800">
+            <form action={logoutAction}>
               <button
                 type="submit"
-                className={`p-2 rounded-xl bg-gray-100 hover:bg-rose-100 dark:bg-gray-800 hover:dark:bg-rose-950/60 text-gray-600 hover:text-rose-700 dark:text-gray-300 dark:hover:text-rose-300 transition-colors flex items-center justify-center gap-2 text-xs font-bold ${
-                  isCollapsed && !isOverlayMode ? "w-full" : "px-3"
-                }`}
-                title="Cerrar Sesión"
+                className="w-full flex flex-col items-center justify-center py-2 px-1 rounded-xl text-slate-500 dark:text-slate-400 hover:text-rose-600 dark:hover:text-rose-400 hover:bg-rose-50 dark:hover:bg-rose-950/30 transition-colors gap-1"
               >
-                <LogOut size={14} />
-                {(!isCollapsed || isOverlayMode || isMobileOpen) && <span>Salir</span>}
+                <LogOut size={19} />
+                <span className="text-[10px] font-medium">Salir</span>
               </button>
             </form>
           </div>
-        </div>
-      </aside>
+        </aside>
 
-      {/* ========================================================================= */}
-      {/* 3. CONTENEDOR PRINCIPAL DE CONTENIDO */}
-      {/* ========================================================================= */}
-      <div
-        className={`flex-1 flex flex-col min-w-0 transition-all duration-300 ease-in-out ${
-          // Margen izquierdo cuando el sidebar está en modo fijado (Desktop)
-          isOverlayMode
-            ? "lg:ml-0"
-            : isCollapsed
-            ? "lg:ml-20"
-            : "lg:ml-64"
-        }`}
-      >
-        {/* BARRA SUPERIOR MINIMALISTA ESTILO VERCEL */}
-        <header className="h-16 px-4 sm:px-6 bg-white/80 dark:bg-[#111217]/80 backdrop-blur-md border-b border-gray-200/80 dark:border-gray-800/80 sticky top-0 z-30 flex items-center justify-between gap-4">
-          <div className="flex items-center gap-3">
-            {/* Botón Menú en Móvil */}
-            <button
-              onClick={() => setIsMobileOpen(true)}
-              className="lg:hidden p-2 rounded-xl bg-gray-100 dark:bg-gray-800 text-gray-700 dark:text-gray-200 hover:bg-gray-200 transition-colors"
-              aria-label="Abrir menú"
-            >
-              <Menu size={18} />
-            </button>
-
-            {/* Botón Abrir Menú en Modo Solapado (Desktop) */}
-            {isOverlayMode && (
-              <button
-                onClick={() => setIsOverlayOpen(true)}
-                className="hidden lg:flex items-center gap-2 px-3 py-1.5 rounded-xl bg-pink-50 dark:bg-pink-950/50 border border-pink-200 dark:border-pink-900 text-[#B0004A] dark:text-pink-300 text-xs font-bold hover:bg-pink-100 transition-all shadow-sm"
-                title="Abrir menú solapado"
-              >
-                <Menu size={15} />
-                <span>Menú</span>
-              </button>
-            )}
-
-            {/* Breadcrumb de Sección Activa Vercel */}
-            <div className="flex items-center gap-2 text-xs">
-              <span className="font-semibold text-gray-400 dark:text-gray-500">Admin</span>
-              <span className="text-gray-300 dark:text-gray-700">/</span>
-              <div className="flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-gray-100 dark:bg-gray-800 text-gray-900 dark:text-white font-bold">
-                <span>{activeItem.icon}</span>
-                <span>{activeItem.label}</span>
-              </div>
-            </div>
-          </div>
-
-          {/* Accesos Rápidos en Cabecera */}
-          <div className="flex items-center gap-2">
-            {/* Badge de modo de visualización */}
-            {isOverlayMode ? (
-              <span className="hidden sm:inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-[10px] font-bold bg-purple-100 dark:bg-purple-950/60 text-purple-700 dark:text-purple-300 border border-purple-200 dark:border-purple-800/60">
-                <Layers size={11} /> Solapado
-              </span>
-            ) : (
-              <span className="hidden sm:inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-[10px] font-bold bg-gray-100 dark:bg-gray-800 text-gray-600 dark:text-gray-400 border border-gray-200 dark:border-gray-700">
-                <Pin size={11} /> Fijado
-              </span>
-            )}
-
-            {/* Botón directo DoorDash */}
-            <Link
-              href="/admin/doordash"
-              className="hidden sm:flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-red-50 hover:bg-red-100 dark:bg-red-950/40 dark:hover:bg-red-900/40 text-red-700 dark:text-red-300 text-xs font-bold border border-red-200 dark:border-red-900/60 transition-colors shadow-xs"
-              title="Configuración de Encomiendas DoorDash"
-            >
-              <Truck size={13} className="text-red-600 dark:text-red-400" />
-              <span>DoorDash</span>
-            </Link>
-
-            {/* Enlace directo Ver Tienda */}
-            <Link
-              href="/"
-              target="_blank"
-              className="px-3 py-1.5 rounded-xl bg-white dark:bg-gray-800 hover:bg-pink-50 dark:hover:bg-pink-950/40 text-gray-700 dark:text-gray-200 hover:text-[#B0004A] text-xs font-bold border border-gray-200 dark:border-gray-700 transition-colors flex items-center gap-1.5 shadow-sm"
-            >
-              <span>Ver Tienda</span>
-              <ExternalLink size={12} className="opacity-70" />
-            </Link>
-          </div>
-        </header>
-
-        {/* Contenido Dinámico de la Página */}
-        <main className="flex-1 p-4 sm:p-6 lg:p-8 max-w-7xl mx-auto w-full">
+        {/* Main Content Area */}
+        <main className="flex-1 min-w-0 p-4 lg:p-6 overflow-y-auto">
           {children}
         </main>
-
-        {/* Listener Global de Ventas en Vivo con Alarma Sonora y Push */}
-        <AdminSalesNotificationListener />
       </div>
     </div>
   );
