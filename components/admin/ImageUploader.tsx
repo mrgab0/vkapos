@@ -1,30 +1,7 @@
 "use client";
 
 import React, { useState, useRef } from "react";
-import { IKContext, IKUpload } from "imagekitio-react";
 import { Upload, X, Star, Loader2, Plus, Link as LinkIcon, MoveLeft, MoveRight } from "lucide-react";
-
-const urlEndpoint = process.env.NEXT_PUBLIC_IMAGEKIT_URL_ENDPOINT || "https://ik.imagekit.io/4ub2sqhjx";
-const publicKey = process.env.NEXT_PUBLIC_IMAGEKIT_PUBLIC_KEY || "public_GgPCFA7xTepF28l1+/AnLhlwqec=";
-
-const authenticator = async () => {
-  try {
-    const response = await fetch("/api/imagekit-auth");
-    if (!response.ok) {
-      const errorText = await response.text();
-      throw new Error(`Error en auth API: ${response.status} - ${errorText}`);
-    }
-    const data = await response.json();
-    return {
-      signature: data.signature,
-      expire: data.expire,
-      token: data.token,
-    };
-  } catch (error: any) {
-    console.error("Error al autenticar ImageKit:", error);
-    throw error;
-  }
-};
 
 interface ImageUploaderProps {
   defaultImages?: string[];
@@ -36,26 +13,36 @@ export function ImageUploader({ defaultImages = [], maxImages = 7 }: ImageUpload
   const [uploading, setUploading] = useState(false);
   const [manualUrl, setManualUrl] = useState("");
   const [showManualInput, setShowManualInput] = useState(false);
-  const ikUploadRef = useRef<HTMLInputElement>(null);
+  const fileInputRef = useRef<HTMLInputElement>(null);
 
-  const handleUploadStart = () => {
+  const handleFileChange = async (e: React.ChangeEvent<HTMLInputElement>) => {
+    const files = e.target.files;
+    if (!files || files.length === 0) return;
+
     setUploading(true);
-  };
+    try {
+      for (let i = 0; i < files.length; i++) {
+        if (images.length + i >= maxImages) {
+          alert(`Se ha alcanzado el límite máximo de ${maxImages} imágenes.`);
+          break;
+        }
+        const formData = new FormData();
+        formData.append("file", files[i]);
+        formData.append("folder", "products");
 
-  const handleUploadError = (err: any) => {
-    console.error("Error cargando imagen en ImageKit:", err);
-    alert("Hubo un error al subir la imagen. Por favor intenta de nuevo.");
-    setUploading(false);
-  };
-
-  const handleUploadSuccess = (res: any) => {
-    setUploading(false);
-    if (res && res.url) {
-      if (images.length < maxImages) {
-        setImages((prev) => [...prev, res.url]);
-      } else {
-        alert(`Se ha alcanzado el límite máximo de ${maxImages} imágenes.`);
+        const res = await fetch("/api/upload", { method: "POST", body: formData });
+        const data = await res.json();
+        if (!res.ok || !data.url) {
+          throw new Error(data.error || "Error al subir imagen");
+        }
+        setImages((prev) => (prev.length < maxImages ? [...prev, data.url] : prev));
       }
+    } catch (err: any) {
+      console.error("Error cargando imagen en Vercel Blob:", err);
+      alert(err?.message || "Hubo un error al subir la imagen. Por favor intenta de nuevo.");
+    } finally {
+      setUploading(false);
+      if (fileInputRef.current) fileInputRef.current.value = "";
     }
   };
 
@@ -123,45 +110,42 @@ export function ImageUploader({ defaultImages = [], maxImages = 7 }: ImageUpload
         </div>
       )}
 
-      {/* Contexto e Integrador de ImageKit */}
-      <IKContext publicKey={publicKey} urlEndpoint={urlEndpoint} authenticator={authenticator}>
-        <IKUpload
-          ref={ikUploadRef}
-          onError={handleUploadError}
-          onSuccess={handleUploadSuccess}
-          onUploadStart={handleUploadStart}
-          style={{ display: "none" }}
-          folder="/products"
-          accept="image/*"
-        />
+      {/* Integración con Vercel Blob */}
+      <input
+        ref={fileInputRef}
+        type="file"
+        accept="image/*"
+        multiple
+        onChange={handleFileChange}
+        className="hidden"
+      />
 
-        {/* Zona de Botón / Dropzone */}
-        {images.length < maxImages && (
-          <div
-            onClick={() => !uploading && ikUploadRef.current?.click()}
-            className={`border-2 border-dashed rounded-2xl p-6 text-center cursor-pointer transition-all duration-200 flex flex-col items-center justify-center gap-2 ${
-              uploading
-                ? "bg-gray-50 border-gray-300 opacity-60 cursor-not-allowed"
-                : "border-[#FF97A4]/50 bg-[#FF97A4]/5 hover:bg-[#FF97A4]/10 hover:border-[#FF97A4]"
-            }`}
-          >
-            {uploading ? (
-              <>
-                <Loader2 className="animate-spin text-[#FF97A4]" size={32} />
-                <p className="text-sm font-bold text-gray-600">Subiendo a ImageKit...</p>
-              </>
-            ) : (
-              <>
-                <div className="p-3 bg-white rounded-full shadow-sm text-[#FF97A4]">
-                  <Upload size={24} />
-                </div>
-                <p className="text-sm font-bold text-gray-700">Haz clic para subir imagen a ImageKit</p>
-                <p className="text-xs text-gray-400">Soporta JPG, PNG, WEBP (Máximo {maxImages} fotos)</p>
-              </>
-            )}
-          </div>
-        )}
-      </IKContext>
+      {/* Zona de Botón / Dropzone */}
+      {images.length < maxImages && (
+        <div
+          onClick={() => !uploading && fileInputRef.current?.click()}
+          className={`border-2 border-dashed rounded-2xl p-6 text-center cursor-pointer transition-all duration-200 flex flex-col items-center justify-center gap-2 ${
+            uploading
+              ? "bg-gray-50 border-gray-300 opacity-60 cursor-not-allowed"
+              : "border-[#FF97A4]/50 bg-[#FF97A4]/5 hover:bg-[#FF97A4]/10 hover:border-[#FF97A4]"
+          }`}
+        >
+          {uploading ? (
+            <>
+              <Loader2 className="animate-spin text-[#FF97A4]" size={32} />
+              <p className="text-sm font-bold text-gray-600">Subiendo a Vercel Blob...</p>
+            </>
+          ) : (
+            <>
+              <div className="p-3 bg-white rounded-full shadow-sm text-[#FF97A4]">
+                <Upload size={24} />
+              </div>
+              <p className="text-sm font-bold text-gray-700">Haz clic para subir imagen a Vercel Blob</p>
+              <p className="text-xs text-gray-400">Soporta JPG, PNG, WEBP (Máximo {maxImages} fotos)</p>
+            </>
+          )}
+        </div>
+      )}
 
       {/* Lista / Grid de Imágenes Subidas */}
       {images.length > 0 && (

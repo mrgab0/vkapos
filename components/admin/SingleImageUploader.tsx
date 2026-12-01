@@ -1,30 +1,7 @@
 "use client";
 
 import React, { useState, useRef } from "react";
-import { IKContext, IKUpload } from "imagekitio-react";
 import { Upload, X, Loader2, Link as LinkIcon } from "lucide-react";
-
-const urlEndpoint = process.env.NEXT_PUBLIC_IMAGEKIT_URL_ENDPOINT || "https://ik.imagekit.io/4ub2sqhjx";
-const publicKey = process.env.NEXT_PUBLIC_IMAGEKIT_PUBLIC_KEY || "public_GgPCFA7xTepF28l1+/AnLhlwqec=";
-
-const authenticator = async () => {
-  try {
-    const response = await fetch("/api/imagekit-auth");
-    if (!response.ok) {
-      const errorText = await response.text();
-      throw new Error(`Error en auth API: ${response.status} - ${errorText}`);
-    }
-    const data = await response.json();
-    return {
-      signature: data.signature,
-      expire: data.expire,
-      token: data.token,
-    };
-  } catch (error: any) {
-    console.error("Error al autenticar ImageKit:", error);
-    throw error;
-  }
-};
 
 interface SingleImageUploaderProps {
   name?: string;
@@ -49,7 +26,7 @@ export function SingleImageUploader({
   const [uploading, setUploading] = useState(false);
   const [manualUrl, setManualUrl] = useState("");
   const [showManualInput, setShowManualInput] = useState(false);
-  const ikUploadRef = useRef<HTMLInputElement>(null);
+  const fileInputRef = useRef<HTMLInputElement>(null);
 
   const prevPropRef = useRef(currentImage || defaultValue);
 
@@ -61,21 +38,29 @@ export function SingleImageUploader({
     }
   }, [currentImage, defaultValue]);
 
-  const handleUploadStart = () => {
+  const handleFileChange = async (e: React.ChangeEvent<HTMLInputElement>) => {
+    const file = e.target.files?.[0];
+    if (!file) return;
+
     setUploading(true);
-  };
+    try {
+      const formData = new FormData();
+      formData.append("file", file);
+      formData.append("folder", "sliders");
 
-  const handleUploadError = (err: any) => {
-    console.error("Error cargando imagen en ImageKit:", err);
-    alert("Hubo un error al subir la imagen. Por favor intenta de nuevo.");
-    setUploading(false);
-  };
-
-  const handleUploadSuccess = (res: any) => {
-    setUploading(false);
-    if (res && res.url) {
-      setImageUrl(res.url);
-      onImageUploaded?.(res.url);
+      const res = await fetch("/api/upload", { method: "POST", body: formData });
+      const data = await res.json();
+      if (!res.ok || !data.url) {
+        throw new Error(data.error || "Error al subir archivo");
+      }
+      setImageUrl(data.url);
+      onImageUploaded?.(data.url);
+    } catch (err: any) {
+      console.error("Error cargando imagen en Vercel Blob:", err);
+      alert(err?.message || "Hubo un error al subir la imagen. Por favor intenta de nuevo.");
+    } finally {
+      setUploading(false);
+      if (fileInputRef.current) fileInputRef.current.value = "";
     }
   };
 
@@ -136,68 +121,64 @@ export function SingleImageUploader({
         </div>
       )}
 
-      <IKContext publicKey={publicKey} urlEndpoint={urlEndpoint} authenticator={authenticator}>
-        <IKUpload
-          ref={ikUploadRef}
-          onError={handleUploadError}
-          onSuccess={handleUploadSuccess}
-          onUploadStart={handleUploadStart}
-          style={{ display: "none" }}
-          folder="/sliders"
-          accept="image/*,video/*"
-        />
+      <input
+        ref={fileInputRef}
+        type="file"
+        accept="image/*,video/*"
+        onChange={handleFileChange}
+        className="hidden"
+      />
 
-        {imageUrl ? (
-          <div className="relative group border rounded-xl overflow-hidden bg-black/5 aspect-[16/6] max-h-48 flex items-center justify-center">
-            {imageUrl.match(/\.(mp4|webm|ogg)$/i) ? (
-              <video src={imageUrl} controls className="w-full h-full object-cover" />
-            ) : (
-              <img src={imageUrl} alt={label} className="w-full h-full object-cover" />
-            )}
-            <div className="absolute inset-0 bg-black/50 opacity-0 group-hover:opacity-100 transition-opacity flex items-center justify-center gap-3">
-              <button
-                type="button"
-                onClick={() => ikUploadRef.current?.click()}
-                className="bg-white text-gray-800 px-3 py-1.5 rounded-lg text-xs font-bold shadow hover:bg-gray-100 transition-colors"
-              >
-                Cambiar Imagen
-              </button>
-              <button
-                type="button"
-                onClick={handleRemove}
-                className="bg-red-600 text-white p-1.5 rounded-lg text-xs font-bold shadow hover:bg-red-700 transition-colors"
-                title="Eliminar imagen"
-              >
-                <X size={16} />
-              </button>
-            </div>
+      {imageUrl ? (
+        <div className="relative group border rounded-xl overflow-hidden bg-black/5 aspect-[16/6] max-h-48 flex items-center justify-center">
+          {imageUrl.match(/\.(mp4|webm|ogg)$/i) ? (
+            <video src={imageUrl} controls className="w-full h-full object-cover" />
+          ) : (
+            <img src={imageUrl} alt={label} className="w-full h-full object-cover" />
+          )}
+          <div className="absolute inset-0 bg-black/50 opacity-0 group-hover:opacity-100 transition-opacity flex items-center justify-center gap-3">
+            <button
+              type="button"
+              onClick={() => fileInputRef.current?.click()}
+              className="bg-white text-gray-800 px-3 py-1.5 rounded-lg text-xs font-bold shadow hover:bg-gray-100 transition-colors"
+            >
+              Cambiar Imagen
+            </button>
+            <button
+              type="button"
+              onClick={handleRemove}
+              className="bg-red-600 text-white p-1.5 rounded-lg text-xs font-bold shadow hover:bg-red-700 transition-colors"
+              title="Eliminar imagen"
+            >
+              <X size={16} />
+            </button>
           </div>
-        ) : (
-          <div
-            onClick={() => !uploading && ikUploadRef.current?.click()}
-            className={`border-2 border-dashed rounded-xl p-5 text-center cursor-pointer transition-all duration-200 flex flex-col items-center justify-center gap-1.5 ${
-              uploading
-                ? "bg-gray-100 border-gray-300 opacity-60 cursor-not-allowed"
-                : "border-[#FF97A4]/50 bg-white hover:bg-[#FF97A4]/5 hover:border-[#FF97A4]"
-            }`}
-          >
-            {uploading ? (
-              <>
-                <Loader2 className="animate-spin text-[#FF97A4]" size={24} />
-                <p className="text-xs font-bold text-gray-600">Subiendo a ImageKit...</p>
-              </>
-            ) : (
-              <>
-                <div className="p-2 bg-[#FF97A4]/10 rounded-full text-[#FF97A4]">
-                  <Upload size={20} />
-                </div>
-                <p className="text-xs font-bold text-gray-700">Subir {label} a ImageKit</p>
-                <p className="text-[10px] text-gray-400">Haz clic aquí para seleccionar tu archivo</p>
-              </>
-            )}
-          </div>
-        )}
-      </IKContext>
+        </div>
+      ) : (
+        <div
+          onClick={() => !uploading && fileInputRef.current?.click()}
+          className={`border-2 border-dashed rounded-xl p-5 text-center cursor-pointer transition-all duration-200 flex flex-col items-center justify-center gap-1.5 ${
+            uploading
+              ? "bg-gray-100 border-gray-300 opacity-60 cursor-not-allowed"
+              : "border-[#FF97A4]/50 bg-white hover:bg-[#FF97A4]/5 hover:border-[#FF97A4]"
+          }`}
+        >
+          {uploading ? (
+            <>
+              <Loader2 className="animate-spin text-[#FF97A4]" size={24} />
+              <p className="text-xs font-bold text-gray-600">Subiendo a Vercel Blob...</p>
+            </>
+          ) : (
+            <>
+              <div className="p-2 bg-[#FF97A4]/10 rounded-full text-[#FF97A4]">
+                <Upload size={20} />
+              </div>
+              <p className="text-xs font-bold text-gray-700">Subir {label} a Vercel Blob</p>
+              <p className="text-[10px] text-gray-400">Haz clic aquí para seleccionar tu archivo</p>
+            </>
+          )}
+        </div>
+      )}
     </div>
   );
 }
