@@ -1,7 +1,12 @@
 import mongoose from 'mongoose';
 
-const DEFAULT_FALLBACK_URI = "mongodb+srv://gabo:1@cluster0.8uowp6d.mongodb.net/bonbonflower-db?retryWrites=true&w=majority&appName=Cluster0";
-const MONGODB_URI = process.env.MONGODB_URI || DEFAULT_FALLBACK_URI;
+const MONGODB_URI = process.env.MONGODB_URI;
+
+if (!MONGODB_URI) {
+  throw new Error(
+    'MONGODB_URI no está definida. Configúrala en Vercel (Settings > Environment Variables) o en .env.local apuntando al cluster atlas-red-curtain.'
+  );
+}
 
 /**
  * Global is used here to maintain a cached connection across hot reloads in development.
@@ -18,7 +23,7 @@ async function dbConnect() {
     return cached.conn;
   }
 
-  const uri = process.env.MONGODB_URI || DEFAULT_FALLBACK_URI;
+  const uri = MONGODB_URI;
 
   if (!cached.promise) {
     const opts = {
