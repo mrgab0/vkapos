@@ -1,10 +1,12 @@
 import mongoose from 'mongoose';
 
+const VKAPOS_MONGODB_URI = process.env.VKAPOS_MONGODB_URI;
 const MONGODB_URI = process.env.MONGODB_URI;
+const RESOLVED_URI = VKAPOS_MONGODB_URI || MONGODB_URI;
 
-if (!MONGODB_URI) {
+if (!RESOLVED_URI) {
   throw new Error(
-    'MONGODB_URI no está definida. Configúrala en Vercel (Settings > Environment Variables) o en .env.local apuntando al cluster atlas-red-curtain.'
+    'No se encontró la cadena de conexión. Defina VKAPOS_MONGODB_URI o MONGODB_URI en Vercel (Settings > Environment Variables) apuntando al cluster atlas-red-curtain.'
   );
 }
 
@@ -23,7 +25,7 @@ async function dbConnect() {
     return cached.conn;
   }
 
-  const uri = MONGODB_URI;
+  const uri = RESOLVED_URI;
 
   if (!cached.promise) {
     const opts = {
