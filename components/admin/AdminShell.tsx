@@ -51,6 +51,7 @@ const CORE_POS_NAV = [
   { href: "/admin/ordenes", label: "Órdenes", icon: ShoppingBag },
   { href: "/admin/productos", label: "Productos", icon: Package },
   { href: "/admin/estadisticas", label: "Reportes", icon: PieChart },
+  { href: "/admin/corte-caja", label: "Corte Caja", icon: FileText },
   { href: "/admin/conductores", label: "Flota", icon: Truck },
   { href: "/admin/asistencia", label: "Reloj", icon: Clock },
   { href: "/admin/nomina", label: "Nómina", icon: Briefcase },
