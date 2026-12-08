@@ -186,7 +186,7 @@ function AperturaCajaForm() {
         Abrir Turno de Caja
       </h3>
       <form
-        action={async (prevState: any, formData: FormData) => {
+        action={async (formData: FormData) => {
           'use server';
           const openingBalance = parseFloat(
             formData.get('openingBalance') as string
@@ -194,11 +194,11 @@ function AperturaCajaForm() {
           const openedBy = (formData.get('openedBy') as string) || 'Cajero';
           const notes = (formData.get('notes') as string) || '';
 
-          if (!openingBalance || openingBalance < 0) {
-            return { error: 'Fondo inicial inválido' };
+          if (isNaN(openingBalance) || openingBalance < 0) {
+            return;
           }
 
-          return openCashRegister({ openingBalance, openedBy, notes });
+          await openCashRegister({ openingBalance, openedBy, notes });
         }}
         className="space-y-3"
       >
@@ -286,7 +286,7 @@ function CierreCajaForm({ registerId }: { registerId: string }) {
         Cerrar Turno / Arqueo
       </h3>
       <form
-        action={async (prevState: any, formData: FormData) => {
+        action={async (formData: FormData) => {
           'use server';
           const closingBalance = parseFloat(
             formData.get('closingBalance') as string
@@ -294,11 +294,11 @@ function CierreCajaForm({ registerId }: { registerId: string }) {
           const closedBy = (formData.get('closedBy') as string) || 'Cajero';
           const notes = (formData.get('notes') as string) || '';
 
-          if (!closingBalance || closingBalance < 0) {
-            return { error: 'Conteo físico inválido' };
+          if (isNaN(closingBalance) || closingBalance < 0) {
+            return;
           }
 
-          return closeCashRegister({
+          await closeCashRegister({
             registerId,
             closingBalance,
             closedBy,
