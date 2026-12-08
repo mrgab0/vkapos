@@ -197,11 +197,11 @@ export default function AdminCuentasPorCobrarPage() {
     setSavingLimit(true);
 
     try {
-      const res = await updateCustomerCreditSettings({
-        customerId: configDebtor.id,
-        creditLimit: Number(newLimit),
-        creditStatus: newStatus,
-      });
+      const res = await updateCustomerCreditSettings(
+        configDebtor.id,
+        Number(newLimit),
+        newStatus
+      );
 
       if (res.success) {
         setFeedback({
